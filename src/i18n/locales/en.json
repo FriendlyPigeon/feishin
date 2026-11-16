@@ -39,6 +39,7 @@
         "openApplicationDirectory": "Open application directory",
         "addArtistToLidarr": "Add artist to Lidarr",
         "addToLidarr": "Add to Lidarr",
+        "holdToMonitorOnly": "Hold to monitor only",
         "monitoredInLidarr": "Monitored",
         "openIn": {
             "lastfm": "Open in Last.fm",
@@ -1375,7 +1376,8 @@
     "success": {
         "lidarr": {
             "artistAdded": "Artist added to Lidarr",
-            "albumAdded": "Album added to Lidarr"
+            "albumAdded": "Album added to Lidarr",
+            "albumMonitored": "Album monitored in Lidarr"
         }
     },
     "table": {

@@ -43,7 +43,7 @@ interface LidarrAlbumSectionProps {
     albums: Album[];
     itemsPerRow: number;
     lidarrAlbumByForeignId: Map<string, LidarrAlbum>;
-    onAddAlbum: (album: Album) => void;
+    onAddAlbum: (album: Album, search: boolean) => void;
     pendingAlbumId: null | number;
     releaseType: string;
     title: React.ReactNode | string;
@@ -68,7 +68,7 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
 }: {
     album: Album;
     lidarrAlbum?: LidarrAlbum;
-    onAddAlbum: (album: Album) => void;
+    onAddAlbum: (album: Album, search: boolean) => void;
     pendingAlbumId: null | number;
 }) {
     const { t } = useTranslation();
@@ -90,15 +90,23 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
                         {isMonitored ? (
                             <Badge variant="filled">{t('action.monitoredInLidarr')}</Badge>
                         ) : (
-                            <Tooltip label={t('action.addToLidarr')}>
+                            <Tooltip
+                                label={
+                                    <Stack gap="xs" justify="center">
+                                        <Text fw={500} ta="center">
+                                            {t('action.addToLidarr')}
+                                        </Text>
+                                        <Text fw={500} isMuted size="xs" ta="center">
+                                            {t('action.holdToMonitorOnly')}
+                                        </Text>
+                                    </Stack>
+                                }
+                            >
                                 <PlayButton
                                     icon="plus"
                                     loading={isPending}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        e.preventDefault();
-                                        onAddAlbum(album);
-                                    }}
+                                    onClick={() => onAddAlbum(album, true)}
+                                    onLongPress={() => onAddAlbum(album, false)}
                                 />
                             </Tooltip>
                         )}
@@ -278,7 +286,7 @@ export const LidarrArtistDiscography = memo(
         }, [addArtistMutation, artistName, effectiveArtistMbid]);
 
         const handleAddAlbum = useCallback(
-            (album: Album) => {
+            (album: Album, search: boolean) => {
                 const lidarrAlbum = lidarrAlbumByForeignId.get(album.id);
                 if (!lidarrAlbum?.id || !lidarrArtistId) {
                     return;
@@ -287,6 +295,7 @@ export const LidarrArtistDiscography = memo(
                 monitorAlbumMutation.mutate({
                     albumId: lidarrAlbum.id,
                     artistId: lidarrArtistId,
+                    search,
                 });
             },
             [lidarrAlbumByForeignId, lidarrArtistId, monitorAlbumMutation],

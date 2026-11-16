@@ -14,6 +14,7 @@ interface AddArtistArgs {
 interface MonitorAlbumArgs {
     albumId: number;
     artistId: number;
+    search?: boolean;
 }
 
 const getRequiredDefaults = () => {
@@ -72,20 +73,28 @@ export const useMonitorAlbumMutation = () => {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async ({ albumId }: MonitorAlbumArgs) => {
+        mutationFn: async ({ albumId, search = true }: MonitorAlbumArgs) => {
             const config = useLidarrStore.getState();
 
             await lidarrClient.monitorAlbums(config.url, config.apiKey, {
                 albumIds: [albumId],
                 monitored: true,
             });
-            await lidarrClient.searchAlbums(config.url, config.apiKey, [albumId]);
+
+            if (search) {
+                await lidarrClient.searchAlbums(config.url, config.apiKey, [albumId]);
+            }
         },
         onError: () => {
             toast.error({ message: t('error.lidarr.addAlbumFailed') });
         },
         onSuccess: (_data, variables) => {
-            toast.success({ message: t('success.lidarr.albumAdded') });
+            toast.success({
+                message:
+                    variables.search === false
+                        ? t('success.lidarr.albumMonitored')
+                        : t('success.lidarr.albumAdded'),
+            });
             queryClient.invalidateQueries({
                 queryKey: lidarrQueryKeys.albumsByArtist(variables.artistId),
             });
