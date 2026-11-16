@@ -68,6 +68,7 @@ export interface ItemCardProps {
     internalState?: ItemListStateActions;
     isRound?: boolean;
     itemType: LibraryItem;
+    overlay?: React.ReactNode;
     rows?: DataRow[];
     type?: 'compact' | 'default' | 'poster';
     withControls?: boolean;
@@ -85,6 +86,7 @@ export const ItemCard = ({
     internalState,
     isRound,
     itemType,
+    overlay,
     rows: providedRows,
     type = 'poster',
     withControls,
@@ -110,6 +112,7 @@ export const ItemCard = ({
                     internalState={internalState}
                     isRound={isRound}
                     itemType={itemType}
+                    overlay={overlay}
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
@@ -131,6 +134,7 @@ export const ItemCard = ({
                     internalState={internalState}
                     isRound={isRound}
                     itemType={itemType}
+                    overlay={overlay}
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
@@ -152,6 +156,7 @@ export const ItemCard = ({
                     internalState={internalState}
                     isRound={isRound}
                     itemType={itemType}
+                    overlay={overlay}
                     rows={rows}
                     showFavorite={showFavorites}
                     showRating={showRatings}
@@ -191,6 +196,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     isRound,
     itemType,
     navigationPath,
+    overlay,
     showFavorite,
     showRating,
     variant,
@@ -210,6 +216,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
     isRound?: boolean;
     itemType: LibraryItem;
     navigationPath: null | string;
+    overlay?: React.ReactNode;
     showFavorite: boolean;
     showRating: boolean;
     variant: 'default' | 'poster';
@@ -285,6 +292,7 @@ const ItemCardStandardImageArea = memo(function ItemCardStandardImageArea({
                     />
                 )}
             </AnimatePresence>
+            {overlay}
         </>
     );
 
@@ -331,6 +339,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     isRound,
     itemType,
     navigationPath,
+    overlay,
     rows,
     showFavorite,
     showRating,
@@ -349,6 +358,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
     isRound?: boolean;
     itemType: LibraryItem;
     navigationPath: null | string;
+    overlay?: React.ReactNode;
     rows: DataRow[];
     showFavorite: boolean;
     showRating: boolean;
@@ -425,6 +435,7 @@ const CompactItemCardImageArea = memo(function CompactItemCardImageArea({
                     />
                 )}
             </AnimatePresence>
+            {overlay}
             <div className={clsx(styles.detailContainer, styles.compact)}>
                 {rows
                     .filter(
@@ -484,6 +495,7 @@ const CompactItemCard = ({
     internalState,
     isRound,
     itemType,
+    overlay,
     rows,
     showFavorite,
     showRating,
@@ -651,6 +663,7 @@ const CompactItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    overlay={overlay}
                     rows={rows}
                     showFavorite={showFavorite}
                     showRating={showRating}
@@ -697,6 +710,7 @@ const DefaultItemCard = ({
     internalState,
     isRound,
     itemType,
+    overlay,
     rows,
     showFavorite,
     showRating,
@@ -797,6 +811,7 @@ const DefaultItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    overlay={overlay}
                     showFavorite={showFavorite}
                     showRating={showRating}
                     variant="default"
@@ -860,6 +875,7 @@ const PosterItemCard = ({
     internalState,
     isRound,
     itemType,
+    overlay,
     rows,
     showFavorite,
     showRating,
@@ -1027,6 +1043,7 @@ const PosterItemCard = ({
                     isRound={isRound}
                     itemType={itemType}
                     navigationPath={navigationPath}
+                    overlay={overlay}
                     showFavorite={showFavorite}
                     showRating={showRating}
                     variant="poster"

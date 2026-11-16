@@ -85,26 +85,28 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
                 enableExpansion
                 enableNavigation={false}
                 itemType={LibraryItem.ALBUM}
+                overlay={
+                    <div className={styles.albumCardOverlay}>
+                        {isMonitored ? (
+                            <Badge variant="filled">{t('action.monitoredInLidarr')}</Badge>
+                        ) : (
+                            <Tooltip label={t('action.addToLidarr')}>
+                                <PlayButton
+                                    icon="plus"
+                                    loading={isPending}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        e.preventDefault();
+                                        onAddAlbum(album);
+                                    }}
+                                />
+                            </Tooltip>
+                        )}
+                    </div>
+                }
                 rows={rows}
                 type="poster"
             />
-            <div className={styles.albumCardOverlay}>
-                {isMonitored ? (
-                    <Badge variant="filled">{t('action.monitoredInLidarr')}</Badge>
-                ) : (
-                    <Tooltip label={t('action.addToLidarr')}>
-                        <PlayButton
-                            icon="plus"
-                            loading={isPending}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                e.preventDefault();
-                                onAddAlbum(album);
-                            }}
-                        />
-                    </Tooltip>
-                )}
-            </div>
         </div>
     );
 });
