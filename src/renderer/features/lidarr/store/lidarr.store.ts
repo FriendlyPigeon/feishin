@@ -1,7 +1,11 @@
 import merge from 'lodash/merge';
+import { useEffect } from 'react';
 import { devtools, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
+import { shallow } from 'zustand/shallow';
 import { createWithEqualityFn } from 'zustand/traditional';
+
+import { lidarrClient } from '/@/renderer/api/lidarr/lidarr-client';
 
 export type LidarrArtistMonitorMode = 'all' | 'future' | 'none';
 
@@ -98,21 +102,93 @@ export const useLidarrStore = createWithEqualityFn<LidarrSlice>()(
 export const useLidarrActions = () => useLidarrStore((state) => state.actions);
 
 export const useLidarrConfig = (): LidarrConfig =>
-    useLidarrStore((state) => ({
-        apiKey: state.apiKey,
-        enabled: state.enabled,
-        url: state.url,
-    }));
+    useLidarrStore(
+        (state) => ({
+            apiKey: state.apiKey,
+            enabled: state.enabled,
+            url: state.url,
+        }),
+        shallow,
+    );
 
 export const useLidarrDefaults = (): LidarrDefaults =>
-    useLidarrStore((state) => ({
-        artistMonitorMode: state.artistMonitorMode,
-        metadataProfileId: state.metadataProfileId,
-        qualityProfileId: state.qualityProfileId,
-        rootFolderPath: state.rootFolderPath,
-        searchForMissingAlbums: state.searchForMissingAlbums,
-    }));
+    useLidarrStore(
+        (state) => ({
+            artistMonitorMode: state.artistMonitorMode,
+            metadataProfileId: state.metadataProfileId,
+            qualityProfileId: state.qualityProfileId,
+            rootFolderPath: state.rootFolderPath,
+            searchForMissingAlbums: state.searchForMissingAlbums,
+        }),
+        shallow,
+    );
 
-export const useLidarrStatus = () => useLidarrStore((state) => state.status);
+export const useLidarrStatus = () => useLidarrStore((state) => state.status, shallow);
 
 export const useLidarrEnabled = () => useLidarrStore((state) => state.enabled);
+
+/**
+ * Returns true only when the Lidarr integration toggle is enabled AND
+ * a reachable Lidarr instance is configured. Automatically verifies the
+ * connection when credentials are present and reachability is unknown.
+ */
+export const useLidarrActive = (): boolean => {
+    const { apiKey, enabled, isReachable, isTesting, url } = useLidarrStore(
+        (state) => ({
+            apiKey: state.apiKey,
+            enabled: state.enabled,
+            isReachable: state.status.isReachable,
+            isTesting: state.status.isTesting,
+            url: state.url,
+        }),
+        shallow,
+    );
+
+    useEffect(() => {
+        const trimmedUrl = url.trim();
+        const trimmedKey = apiKey.trim();
+
+        if (!enabled || !trimmedUrl || !trimmedKey || isReachable !== null || isTesting) {
+            return;
+        }
+
+        const timer = setTimeout(async () => {
+            const current = useLidarrStore.getState();
+            if (
+                !current.enabled ||
+                current.url.trim() !== trimmedUrl ||
+                current.apiKey.trim() !== trimmedKey ||
+                current.status.isReachable !== null ||
+                current.status.isTesting
+            ) {
+                return;
+            }
+
+            current.actions.setStatus({
+                error: null,
+                isReachable: null,
+                isTesting: true,
+            });
+
+            try {
+                await lidarrClient.testConnection(trimmedUrl, trimmedKey);
+                useLidarrStore.getState().actions.setStatus({
+                    error: null,
+                    isReachable: true,
+                    isTesting: false,
+                });
+            } catch (error) {
+                const message = error instanceof Error ? error.message : String(error);
+                useLidarrStore.getState().actions.setStatus({
+                    error: message,
+                    isReachable: false,
+                    isTesting: false,
+                });
+            }
+        }, 600);
+
+        return () => clearTimeout(timer);
+    }, [apiKey, enabled, isReachable, isTesting, url]);
+
+    return Boolean(enabled && url.trim() && apiKey.trim() && isReachable === true);
+};

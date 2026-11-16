@@ -40,9 +40,12 @@
         "addArtistToLidarr": "Add artist to Lidarr",
         "addToLidarr": "Add to Lidarr",
         "holdToMonitorOnly": "Hold to monitor only",
+        "holdToUnmonitor": "Hold to unmonitor",
         "monitoredInLidarr": "Monitored",
+        "searchInLidarr": "Search in Lidarr",
         "openIn": {
             "lastfm": "Open in Last.fm",
+            "lidarr": "Open in Lidarr",
             "listenbrainz": "Open in ListenBrainz",
             "musicbrainz": "Open in MusicBrainz",
             "qobuz": "Open in Qobuz",
@@ -513,7 +516,9 @@
             "lidarrMissingAlbums": "Not in library",
             "lidarrError": "Could not load Lidarr discography",
             "lidarrNotFound": "Artist not found in Lidarr. Add this artist to Lidarr to see missing albums.",
-            "lidarrAllAlbumsInLibrary": "All Lidarr albums are already in your library"
+            "lidarrAllAlbumsInLibrary": "All Lidarr albums are already in your library",
+            "lidarrRefreshing": "Lidarr is still fetching this artist's discography.",
+            "lidarrRefresh": "Refresh from Lidarr"
         },
         "albumArtistList": {
             "title": "$t(entity.albumArtist, {\"count\": 2})"
@@ -1377,7 +1382,8 @@
         "lidarr": {
             "artistAdded": "Artist added to Lidarr",
             "albumAdded": "Album added to Lidarr",
-            "albumMonitored": "Album monitored in Lidarr"
+            "albumMonitored": "Album monitored in Lidarr",
+            "albumUnmonitored": "Album unmonitored in Lidarr"
         }
     },
     "table": {

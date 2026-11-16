@@ -53,3 +53,20 @@
 .album-card-overlay > * {
     pointer-events: auto;
 }
+
+.monitored-badge {
+    position: absolute;
+    top: calc(var(--theme-spacing-md) + var(--theme-spacing-xs));
+    right: calc(var(--theme-spacing-md) + var(--theme-spacing-xs));
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--theme-colors-background);
+    pointer-events: none;
+    background-color: var(--theme-colors-primary);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+}

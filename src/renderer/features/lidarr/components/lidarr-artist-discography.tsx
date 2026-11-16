@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from './lidarr-artist-discography.module.css';
@@ -18,9 +18,9 @@ import {
     useMonitorAlbumMutation,
 } from '/@/renderer/features/lidarr/mutations/lidarr-mutations';
 import {
+    useLidarrActive,
     useLidarrConfig,
     useLidarrDefaults,
-    useLidarrEnabled,
 } from '/@/renderer/features/lidarr/store/lidarr.store';
 import { PlayButton } from '/@/renderer/features/shared/components/play-button';
 import { useContainerQuery } from '/@/renderer/hooks';
@@ -43,7 +43,7 @@ interface LidarrAlbumSectionProps {
     albums: Album[];
     itemsPerRow: number;
     lidarrAlbumByForeignId: Map<string, LidarrAlbum>;
-    onAddAlbum: (album: Album, search: boolean) => void;
+    onAlbumAction: (album: Album, monitored: boolean, search: boolean) => void;
     pendingAlbumId: null | number;
     releaseType: string;
     title: React.ReactNode | string;
@@ -63,12 +63,12 @@ const getItemsPerRow = (cq: ReturnType<typeof useContainerQuery>) => {
 const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
     album,
     lidarrAlbum,
-    onAddAlbum,
+    onAlbumAction,
     pendingAlbumId,
 }: {
     album: Album;
     lidarrAlbum?: LidarrAlbum;
-    onAddAlbum: (album: Album, search: boolean) => void;
+    onAlbumAction: (album: Album, monitored: boolean, search: boolean) => void;
     pendingAlbumId: null | number;
 }) {
     const { t } = useTranslation();
@@ -77,8 +77,33 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
     const isMonitored = lidarrAlbum?.monitored ?? false;
     const isPending = Boolean(lidarrAlbum?.id && pendingAlbumId === lidarrAlbum.id);
 
+    const tooltip = isMonitored ? (
+        <Stack gap="xs" justify="center">
+            <Text fw={500} ta="center">
+                {t('action.searchInLidarr')}
+            </Text>
+            <Text fw={500} isMuted size="xs" ta="center">
+                {t('action.holdToUnmonitor')}
+            </Text>
+        </Stack>
+    ) : (
+        <Stack gap="xs" justify="center">
+            <Text fw={500} ta="center">
+                {t('action.addToLidarr')}
+            </Text>
+            <Text fw={500} isMuted size="xs" ta="center">
+                {t('action.holdToMonitorOnly')}
+            </Text>
+        </Stack>
+    );
+
     return (
         <div className={styles.albumCard}>
+            {isMonitored && (
+                <div className={styles.monitoredBadge}>
+                    <Icon icon="check" size="sm" />
+                </div>
+            )}
             <MemoizedItemCard
                 data={album}
                 enableDrag={false}
@@ -87,29 +112,14 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
                 itemType={LibraryItem.ALBUM}
                 overlay={
                     <div className={styles.albumCardOverlay}>
-                        {isMonitored ? (
-                            <Badge variant="filled">{t('action.monitoredInLidarr')}</Badge>
-                        ) : (
-                            <Tooltip
-                                label={
-                                    <Stack gap="xs" justify="center">
-                                        <Text fw={500} ta="center">
-                                            {t('action.addToLidarr')}
-                                        </Text>
-                                        <Text fw={500} isMuted size="xs" ta="center">
-                                            {t('action.holdToMonitorOnly')}
-                                        </Text>
-                                    </Stack>
-                                }
-                            >
-                                <PlayButton
-                                    icon="plus"
-                                    loading={isPending}
-                                    onClick={() => onAddAlbum(album, true)}
-                                    onLongPress={() => onAddAlbum(album, false)}
-                                />
-                            </Tooltip>
-                        )}
+                        <Tooltip label={tooltip}>
+                            <PlayButton
+                                icon={isMonitored ? 'refresh' : 'plus'}
+                                loading={isPending}
+                                onClick={() => onAlbumAction(album, true, true)}
+                                onLongPress={() => onAlbumAction(album, !isMonitored, false)}
+                            />
+                        </Tooltip>
                     </div>
                 }
                 rows={rows}
@@ -123,7 +133,7 @@ const LidarrAlbumSection = memo(function LidarrAlbumSection({
     albums,
     itemsPerRow,
     lidarrAlbumByForeignId,
-    onAddAlbum,
+    onAlbumAction,
     pendingAlbumId,
     releaseType,
     title,
@@ -154,7 +164,7 @@ const LidarrAlbumSection = memo(function LidarrAlbumSection({
                         album={album}
                         key={`${releaseType}-${album.id}`}
                         lidarrAlbum={lidarrAlbumByForeignId.get(album.id)}
-                        onAddAlbum={onAddAlbum}
+                        onAlbumAction={onAlbumAction}
                         pendingAlbumId={pendingAlbumId}
                     />
                 ))}
@@ -173,13 +183,14 @@ interface LidarrArtistDiscographyProps {
 export const LidarrArtistDiscography = memo(
     ({ artistMbid, artistName, libraryAlbums, order }: LidarrArtistDiscographyProps) => {
         const { t } = useTranslation();
-        const enabled = useLidarrEnabled();
+        const active = useLidarrActive();
         const lidarrConfig = useLidarrConfig();
         const defaults = useLidarrDefaults();
         const addArtistMutation = useAddArtistMutation();
         const monitorAlbumMutation = useMonitorAlbumMutation();
+        const emptySinceRef = useRef<null | number>(null);
 
-        const shouldUseLidarrLookup = enabled && !artistMbid && artistName.length > 0;
+        const shouldUseLidarrLookup = active && !artistMbid && artistName.length > 0;
 
         const artistLookupQuery = useQuery({
             ...lidarrQueries.artistLookup({
@@ -206,7 +217,7 @@ export const LidarrArtistDiscography = memo(
 
         const artistByMbidQuery = useQuery({
             ...lidarrQueries.artistByMbid({
-                enabled: enabled && effectiveArtistMbid.length > 0,
+                enabled: active && effectiveArtistMbid.length > 0,
                 mbid: effectiveArtistMbid,
             }),
             staleTime: 1000 * 60 * 5,
@@ -218,9 +229,37 @@ export const LidarrArtistDiscography = memo(
         const albumsByArtistQuery = useQuery({
             ...lidarrQueries.albumsByArtist({
                 artistId: lidarrArtistId || 0,
-                enabled: enabled && Boolean(lidarrArtistId),
+                enabled: active && Boolean(lidarrArtistId),
             }),
+            refetchInterval: (query) => {
+                const data = query.state.data;
+                if (!lidarrArtistId || !data || data.length > 0) {
+                    return false;
+                }
+
+                if (emptySinceRef.current === null) {
+                    emptySinceRef.current = Date.now();
+                }
+
+                return Date.now() - emptySinceRef.current < 30_000 ? 2000 : false;
+            },
         });
+
+        const discographyIsEmpty = Boolean(
+            lidarrArtistId && albumsByArtistQuery.data && albumsByArtistQuery.data.length === 0,
+        );
+
+        useEffect(() => {
+            if (!discographyIsEmpty) {
+                emptySinceRef.current = null;
+            }
+        }, [discographyIsEmpty]);
+
+        const handleRefreshDiscography = useCallback(() => {
+            emptySinceRef.current = Date.now();
+            void artistByMbidQuery.refetch();
+            void albumsByArtistQuery.refetch();
+        }, [albumsByArtistQuery, artistByMbidQuery]);
 
         const lidarrAlbumByForeignId = useMemo(() => {
             return new Map(
@@ -285,8 +324,8 @@ export const LidarrArtistDiscography = memo(
             });
         }, [addArtistMutation, artistName, effectiveArtistMbid]);
 
-        const handleAddAlbum = useCallback(
-            (album: Album, search: boolean) => {
+        const handleAlbumAction = useCallback(
+            (album: Album, monitored: boolean, search: boolean) => {
                 const lidarrAlbum = lidarrAlbumByForeignId.get(album.id);
                 if (!lidarrAlbum?.id || !lidarrArtistId) {
                     return;
@@ -295,13 +334,14 @@ export const LidarrArtistDiscography = memo(
                 monitorAlbumMutation.mutate({
                     albumId: lidarrAlbum.id,
                     artistId: lidarrArtistId,
+                    monitored,
                     search,
                 });
             },
             [lidarrAlbumByForeignId, lidarrArtistId, monitorAlbumMutation],
         );
 
-        if (!enabled) {
+        if (!active) {
             return null;
         }
 
@@ -371,13 +411,46 @@ export const LidarrArtistDiscography = memo(
             );
         }
 
+        if (discographyIsEmpty) {
+            return (
+                <Grid.Col order={order} span={12}>
+                    <Center py="xl">
+                        <Stack align="center" gap="sm">
+                            <Spinner />
+                            <Text isMuted size="sm">
+                                {t('page.albumArtistDetail.lidarrRefreshing')}
+                            </Text>
+                            <Button
+                                leftSection={<Icon icon="refresh" size="sm" />}
+                                onClick={handleRefreshDiscography}
+                                size="compact-sm"
+                                variant="subtle"
+                            >
+                                {t('page.albumArtistDetail.lidarrRefresh')}
+                            </Button>
+                        </Stack>
+                    </Center>
+                </Grid.Col>
+            );
+        }
+
         if (missingAlbums.length === 0) {
             return (
                 <Grid.Col order={order} span={12}>
                     <Center py="xl">
-                        <Text isMuted size="sm">
-                            {t('page.albumArtistDetail.lidarrAllAlbumsInLibrary')}
-                        </Text>
+                        <Stack align="center" gap="sm">
+                            <Text isMuted size="sm">
+                                {t('page.albumArtistDetail.lidarrAllAlbumsInLibrary')}
+                            </Text>
+                            <Button
+                                leftSection={<Icon icon="refresh" size="sm" />}
+                                onClick={handleRefreshDiscography}
+                                size="compact-sm"
+                                variant="subtle"
+                            >
+                                {t('page.albumArtistDetail.lidarrRefresh')}
+                            </Button>
+                        </Stack>
                     </Center>
                 </Grid.Col>
             );
@@ -404,7 +477,7 @@ export const LidarrArtistDiscography = memo(
                                         itemsPerRow={itemsPerRow}
                                         key={releaseType}
                                         lidarrAlbumByForeignId={lidarrAlbumByForeignId}
-                                        onAddAlbum={handleAddAlbum}
+                                        onAlbumAction={handleAlbumAction}
                                         pendingAlbumId={
                                             monitorAlbumMutation.isPending
                                                 ? (monitorAlbumMutation.variables?.albumId ?? null)

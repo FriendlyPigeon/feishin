@@ -149,6 +149,7 @@ import { RiPlayListAddLine, RiRepeat2Line, RiRepeatOneLine } from 'react-icons/r
 
 import styles from './icon.module.css';
 import lastfmLogoIcon from './lastfm_logo_icon.png';
+import lidarrLogoIcon from './lidarr_logo_icon.svg';
 import listenbrainzLogoIcon from './listenbrainz_logo_icon.svg';
 import musicbrainzLogoIcon from './musicbrainz_logo_icon.svg';
 import qobuzLogoIcon from './qobuz_logo_icon.png';
@@ -229,6 +230,19 @@ const LastfmLogoIcon = forwardRef<HTMLImageElement, LogoImgProps>(
     ),
 );
 
+const LidarrLogoIcon = forwardRef<HTMLImageElement, LogoImgProps>(
+    ({ className, size, style, ...props }, ref) => (
+        <img
+            alt="Lidarr"
+            className={className}
+            ref={ref}
+            src={lidarrLogoIcon}
+            style={logoImgStyle(size) ?? style}
+            {...props}
+        />
+    ),
+);
+
 export const AppIcon = {
     add: LuPlus,
     album: LuDisc3,
@@ -254,6 +268,7 @@ export const AppIcon = {
     audioLines: LuAudioLines,
     brandGitHub: LuGithub,
     brandLastfm: LastfmLogoIcon,
+    brandLidarr: LidarrLogoIcon,
     brandListenBrainz: ListenBrainzLogoIcon,
     brandMusicBrainz: MusicBrainzLogoIcon,
     brandQobuz: QobuzLogoIcon,

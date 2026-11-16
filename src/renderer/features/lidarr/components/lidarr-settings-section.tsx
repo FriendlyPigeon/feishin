@@ -7,9 +7,9 @@ import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
 import {
     LidarrConnectionStatus,
     useLidarrActions,
+    useLidarrActive,
     useLidarrConfig,
     useLidarrDefaults,
-    useLidarrEnabled,
     useLidarrStatus,
 } from '/@/renderer/features/lidarr/store/lidarr.store';
 import {
@@ -30,12 +30,11 @@ export const LidarrSettingsSection = memo(() => {
     const config = useLidarrConfig();
     const defaults = useLidarrDefaults();
     const status = useLidarrStatus();
-    const enabled = useLidarrEnabled();
     const { setConfig, setDefaults, setStatus } = useLidarrActions();
     const [isTesting, setIsTesting] = useState(false);
+    const active = useLidarrActive();
 
-    const configReady = enabled && Boolean(config.url) && Boolean(config.apiKey);
-    const listsEnabled = configReady && status.isReachable === true;
+    const listsEnabled = active;
 
     const rootFoldersQuery = useQuery(lidarrQueries.rootFolders({ enabled: listsEnabled }));
     const qualityProfilesQuery = useQuery(lidarrQueries.qualityProfiles({ enabled: listsEnabled }));
