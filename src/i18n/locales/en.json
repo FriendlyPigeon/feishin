@@ -41,6 +41,7 @@
         "addToLidarr": "Add to Lidarr",
         "holdToMonitorOnly": "Hold to monitor only",
         "holdToUnmonitor": "Hold to unmonitor",
+        "inLidarr": "In Lidarr",
         "monitoredInLidarr": "Monitored",
         "searchInLidarr": "Search in Lidarr",
         "openIn": {
@@ -212,6 +213,7 @@
         "genre_other": "Genres",
         "genreWithCount_one": "{{count}} genre",
         "genreWithCount_other": "{{count}} genres",
+        "lidarrArtistSearch": "Add artist to Lidarr",
         "playlist_one": "Playlist",
         "playlist_other": "Playlists",
         "play_one": "{{count}} play",
@@ -497,6 +499,9 @@
         }
     },
     "page": {
+        "search": {
+            "lidarrNoResults": "No Lidarr artists found"
+        },
         "albumArtistDetail": {
             "about": "About {{artist}}",
             "appearsOn": "Appears on",

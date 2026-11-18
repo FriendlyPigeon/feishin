@@ -119,6 +119,18 @@ export const lidarrClient = {
             throw new Error(message);
         }
     },
+    getArtists: async (url: string, apiKey: string): Promise<LidarrArtist[]> => {
+        try {
+            const response = await axios.get<LidarrArtist[]>(`${getBaseUrl(url)}/artist`, {
+                headers: getHeaders(apiKey),
+            });
+            return response.data;
+        } catch (error) {
+            const message = handleError(error, 'Failed to fetch Lidarr artists');
+            toast.error({ message });
+            throw new Error(message);
+        }
+    },
     getMetadataProfiles: async (url: string, apiKey: string): Promise<LidarrMetadataProfile[]> => {
         try {
             const response = await axios.get<LidarrMetadataProfile[]>(

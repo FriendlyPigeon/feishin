@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useRef, useState } from 'react';
 
+import { LidarrSearchArtistsSection } from '/@/renderer/features/lidarr/components/lidarr-search-artists-section';
 import { Command, CommandPalettePages } from '/@/renderer/features/search/components/command';
 import { GoToCommands } from '/@/renderer/features/search/components/go-to-commands';
 import { HomeCommands } from '/@/renderer/features/search/components/home-commands';
@@ -28,6 +29,7 @@ interface CommandPaletteProps {
 const SEARCH_SECTION_IDS = {
     albums: 'albums',
     artists: 'artists',
+    lidarrArtists: 'lidarrArtists',
     tracks: 'tracks',
 } as const;
 
@@ -105,6 +107,19 @@ function CommandPaletteSearch({
                             setSearchSectionExpanded(
                                 SEARCH_SECTION_IDS.artists,
                                 !(searchSectionsExpanded[SEARCH_SECTION_IDS.artists] ?? true),
+                            )
+                        }
+                        query={query}
+                    />
+                    <LidarrSearchArtistsSection
+                        debouncedQuery={deferredSearchQuery}
+                        expanded={searchSectionsExpanded[SEARCH_SECTION_IDS.lidarrArtists] ?? true}
+                        isHome={isHome}
+                        onSelectResult={onSelectResult}
+                        onToggle={() =>
+                            setSearchSectionExpanded(
+                                SEARCH_SECTION_IDS.lidarrArtists,
+                                !(searchSectionsExpanded[SEARCH_SECTION_IDS.lidarrArtists] ?? true),
                             )
                         }
                         query={query}

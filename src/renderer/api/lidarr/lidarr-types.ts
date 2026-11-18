@@ -31,10 +31,13 @@ export interface LidarrArtist extends LidarrArtistLookup {
 
 export interface LidarrArtistLookup {
     artistName: string;
+    artistType?: string;
+    disambiguation?: string;
     foreignArtistId: string;
     id?: number;
     images: LidarrImage[];
     monitored: boolean;
+    overview?: string;
 }
 
 export interface LidarrCommandBody {

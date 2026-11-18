@@ -49,19 +49,25 @@ const resolveImageUrl = (
     }
 
     const localUrl = image.url;
-    if (localUrl) {
+    const normalizedBase = baseUrl?.replace(/\/$/, '');
+
+    // Lookup results use a frontend-only /MediaCoverProxy/ path that requires a
+    // browser session. Fall back to the public remote URL for those.
+    if (localUrl && !localUrl.includes('/MediaCoverProxy/')) {
         const absoluteUrl = localUrl.startsWith('http')
             ? localUrl
-            : baseUrl
-              ? `${baseUrl.replace(/\/$/, '')}${localUrl.startsWith('/') ? '' : '/'}${localUrl}`
+            : normalizedBase
+              ? `${normalizedBase}${localUrl.startsWith('/') ? '' : '/'}${localUrl}`
               : null;
 
         if (absoluteUrl) {
-            return appendApiKey(toLidarrApiCoverUrl(absoluteUrl, baseUrl || ''), apiKey);
+            const apiUrl = toLidarrApiCoverUrl(absoluteUrl, normalizedBase || '');
+            const isLocal = normalizedBase ? apiUrl.startsWith(`${normalizedBase}/`) : false;
+            return isLocal ? appendApiKey(apiUrl, apiKey) : apiUrl;
         }
     }
 
-    return image.remoteUrl ? appendApiKey(image.remoteUrl, apiKey) : null;
+    return image.remoteUrl || null;
 };
 
 const getImageUrl = (

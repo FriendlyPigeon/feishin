@@ -47,6 +47,7 @@ export const lidarrQueryKeys = {
     artist: (artistId: number) => [LIDARR_QUERY_KEY, 'artist', artistId] as const,
     artistByMbid: (mbid: string) => [LIDARR_QUERY_KEY, 'artistByMbid', mbid] as const,
     artistLookup: (term: string) => [LIDARR_QUERY_KEY, 'artistLookup', term] as const,
+    artists: () => [LIDARR_QUERY_KEY, 'artists'] as const,
     metadataProfiles: () => [LIDARR_QUERY_KEY, 'metadataProfiles'] as const,
     qualityProfiles: () => [LIDARR_QUERY_KEY, 'qualityProfiles'] as const,
     rootFolders: () => [LIDARR_QUERY_KEY, 'rootFolders'] as const,
@@ -111,6 +112,17 @@ export const lidarrQueries = {
                 return lidarrClient.lookupArtist(config.url, config.apiKey, args.term);
             },
             queryKey: lidarrQueryKeys.artistLookup(args.term),
+        });
+    },
+    artists: (args: ConfigListArgs) => {
+        return queryOptions({
+            enabled: args.enabled,
+            queryFn: async () => {
+                const config = useLidarrStore.getState();
+                return lidarrClient.getArtists(config.url, config.apiKey);
+            },
+            queryKey: lidarrQueryKeys.artists(),
+            staleTime: 1000 * 60 * 5,
         });
     },
     metadataProfiles: (args: ConfigListArgs) => {
