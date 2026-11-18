@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import styles from './lidarr-artist-discography.module.css';
 
 import {
+    hasResolvableLidarrImage,
     isLidarrAlbumInLibrary,
     normalizeLidarrAlbum,
 } from '/@/renderer/api/lidarr/lidarr-normalize';
@@ -233,7 +234,16 @@ export const LidarrArtistDiscography = memo(
             }),
             refetchInterval: (query) => {
                 const data = query.state.data;
-                if (!lidarrArtistId || !data || data.length > 0) {
+                if (!lidarrArtistId || !data) {
+                    return false;
+                }
+
+                const isDiscographyEmpty = data.length === 0;
+                const hasAlbumsMissingImages = data.some(
+                    (album) => !hasResolvableLidarrImage(album.images),
+                );
+
+                if (!isDiscographyEmpty && !hasAlbumsMissingImages) {
                     return false;
                 }
 
@@ -249,11 +259,18 @@ export const LidarrArtistDiscography = memo(
             lidarrArtistId && albumsByArtistQuery.data && albumsByArtistQuery.data.length === 0,
         );
 
+        const discographyNeedsRefresh = Boolean(
+            lidarrArtistId &&
+            albumsByArtistQuery.data &&
+            (albumsByArtistQuery.data.length === 0 ||
+                albumsByArtistQuery.data.some((album) => !hasResolvableLidarrImage(album.images))),
+        );
+
         useEffect(() => {
-            if (!discographyIsEmpty) {
+            if (!discographyNeedsRefresh) {
                 emptySinceRef.current = null;
             }
-        }, [discographyIsEmpty]);
+        }, [discographyNeedsRefresh]);
 
         const handleRefreshDiscography = useCallback(() => {
             emptySinceRef.current = Date.now();

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { memo, useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { generatePath, useNavigate } from 'react-router';
 
 import styles from './lidarr-search-artists-section.module.css';
 
@@ -8,10 +9,12 @@ import { normalizeLidarrArtist } from '/@/renderer/api/lidarr/lidarr-normalize';
 import { LidarrArtistLookup } from '/@/renderer/api/lidarr/lidarr-types';
 import { ItemImage } from '/@/renderer/components/item-image/item-image';
 import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
+import { LIDARR_ARTIST_PLACEHOLDER } from '/@/renderer/features/lidarr/lidarr-placeholders';
 import { useAddArtistMutation } from '/@/renderer/features/lidarr/mutations/lidarr-mutations';
 import { useLidarrActive, useLidarrConfig } from '/@/renderer/features/lidarr/store/lidarr.store';
 import { CollapsibleCommandGroup } from '/@/renderer/features/search/components/collapsible-command-group';
 import { CommandItemSelectable } from '/@/renderer/features/search/components/command-item-selectable';
+import { AppRoute } from '/@/renderer/router/routes';
 import { Box } from '/@/shared/components/box/box';
 import { Flex } from '/@/shared/components/flex/flex';
 import { Icon } from '/@/shared/components/icon/icon';
@@ -63,7 +66,7 @@ const LidarrSearchArtistItem = memo(function LidarrSearchArtistItem({
                                 className={styles.image}
                                 height={40}
                                 itemType={LibraryItem.ALBUM_ARTIST}
-                                src={normalizedArtist.imageUrl}
+                                src={normalizedArtist.imageUrl || LIDARR_ARTIST_PLACEHOLDER}
                                 width={40}
                             />
                         </div>
@@ -106,7 +109,7 @@ export function LidarrSearchArtistsSection({
 }: LidarrSearchArtistsSectionProps) {
     const { t } = useTranslation();
     const lidarrActive = useLidarrActive();
-    const lidarrConfig = useLidarrConfig();
+    const navigate = useNavigate();
     const addArtistMutation = useAddArtistMutation();
     const [pendingMbid, setPendingMbid] = useState<null | string>(null);
 
@@ -149,15 +152,17 @@ export function LidarrSearchArtistsSection({
                 return;
             }
 
-            if (lidarrMbidSet.has(artist.foreignArtistId)) {
-                if (lidarrConfig.url) {
-                    window.open(
-                        `${lidarrConfig.url.replace(/\/$/, '')}/artist/${artist.foreignArtistId}`,
-                        '_blank',
-                        'noopener,noreferrer',
-                    );
-                }
+            const navigateToArtist = () => {
                 onSelectResult();
+                navigate(
+                    generatePath(AppRoute.LIDARR_ARTIST_DETAIL, {
+                        artistMbid: artist.foreignArtistId,
+                    }),
+                );
+            };
+
+            if (lidarrMbidSet.has(artist.foreignArtistId)) {
+                navigateToArtist();
                 return;
             }
 
@@ -169,11 +174,11 @@ export function LidarrSearchArtistsSection({
                 },
                 {
                     onSettled: () => setPendingMbid(null),
-                    onSuccess: () => onSelectResult(),
+                    onSuccess: navigateToArtist,
                 },
             );
         },
-        [addArtistMutation, lidarrActive, lidarrConfig.url, lidarrMbidSet, onSelectResult],
+        [addArtistMutation, lidarrActive, lidarrMbidSet, navigate, onSelectResult],
     );
 
     if (!lidarrActive || !isHome || query.trim() === '') {

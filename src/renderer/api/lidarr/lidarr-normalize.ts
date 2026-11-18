@@ -51,9 +51,22 @@ const resolveImageUrl = (
     const localUrl = image.url;
     const normalizedBase = baseUrl?.replace(/\/$/, '');
 
-    // Lookup results use a frontend-only /MediaCoverProxy/ path that requires a
-    // browser session. Fall back to the public remote URL for those.
-    if (localUrl && !localUrl.includes('/MediaCoverProxy/')) {
+    // Lidarr only appends ?lastWrite=... when the local cover file exists.
+    // Before that (notably right after adding an artist) the local
+    // /MediaCover or /MediaCoverProxy path 404s, so fall back to the remote
+    // image until Lidarr finishes downloading the local cover.
+    const isMediaCoverPath = Boolean(localUrl && /\/MediaCover\//i.test(localUrl));
+    const hasLocalCoverFile = Boolean(localUrl && /[?&]lastWrite=/i.test(localUrl));
+    const isProxyUrl = Boolean(localUrl && localUrl.includes('/MediaCoverProxy/'));
+    // Lidarr's API media cover route only accepts jpg/png/gif. Files with
+    // other extensions (notably .jpeg) must use the remote image instead.
+    const isApiCoverCompatible = Boolean(localUrl && /\.(jpg|png|gif)(\?|$)/i.test(localUrl));
+
+    if (
+        localUrl &&
+        !isProxyUrl &&
+        (!isMediaCoverPath || (hasLocalCoverFile && isApiCoverCompatible))
+    ) {
         const absoluteUrl = localUrl.startsWith('http')
             ? localUrl
             : normalizedBase
@@ -70,20 +83,51 @@ const resolveImageUrl = (
     return image.remoteUrl || null;
 };
 
+type LidarrImageType = 'cover' | 'poster';
+
+const findLidarrImage = (
+    images: LidarrImage[] | undefined,
+    type: LidarrImageType,
+): LidarrImage | undefined => {
+    return images?.find((image) => image.coverType?.toLowerCase() === type);
+};
+
 const getImageUrl = (
     images: LidarrImage[] | undefined,
+    type: LidarrImageType,
     baseUrl?: string,
     apiKey?: string,
 ): null | string => {
-    if (!images || images.length === 0) {
-        return null;
+    return resolveImageUrl(findLidarrImage(images, type), baseUrl, apiKey);
+};
+
+export const hasResolvableLidarrImage = (
+    images: LidarrImage[] | undefined,
+    type: LidarrImageType = 'cover',
+): boolean => {
+    const selected = findLidarrImage(images, type);
+
+    if (!selected) {
+        return false;
     }
 
-    const poster = images.find(
-        (image) => image.coverType === 'cover' || image.coverType === 'poster',
-    );
+    if (selected.remoteUrl) {
+        return true;
+    }
 
-    return resolveImageUrl(poster ?? images[0], baseUrl, apiKey);
+    if (!selected.url) {
+        return false;
+    }
+
+    if (selected.url.includes('/MediaCoverProxy/')) {
+        return false;
+    }
+
+    const isMediaCoverPath = /\/MediaCover\//i.test(selected.url);
+    const hasLocalCoverFile = /[?&]lastWrite=/i.test(selected.url);
+    const isApiCoverCompatible = /\.(jpg|png|gif)(\?|$)/i.test(selected.url);
+
+    return !isMediaCoverPath || (hasLocalCoverFile && isApiCoverCompatible);
 };
 
 const parseReleaseYear = (releaseDate: string | undefined): null | number => {
@@ -111,7 +155,7 @@ export const normalizeLidarrArtist = (
     return {
         id: artist.foreignArtistId,
         imageId: null,
-        imageUrl: getImageUrl(artist.images, baseUrl, apiKey),
+        imageUrl: getImageUrl(artist.images, 'poster', baseUrl, apiKey),
         name: artist.artistName,
         userFavorite: false,
         userRating: null,
@@ -148,7 +192,7 @@ export const normalizeLidarrAlbum = (
         genres: [],
         id: album.foreignAlbumId,
         imageId: null,
-        imageUrl: getImageUrl(album.images, baseUrl, apiKey),
+        imageUrl: getImageUrl(album.images, 'cover', baseUrl, apiKey),
         isCompilation: releaseType === 'compilation',
         lastPlayedAt: null,
         mbzId: null,

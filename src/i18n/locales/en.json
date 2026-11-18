@@ -502,6 +502,14 @@
         "search": {
             "lidarrNoResults": "No Lidarr artists found"
         },
+        "lidarrArtist": {
+            "lidarrDisabled": "Lidarr integration is disabled.",
+            "monitoredCount_one": "{{count}} monitored",
+            "monitoredCount_other": "{{count}} monitored",
+            "notFound": "Artist not found in Lidarr.",
+            "notInLibrary": "Not in library",
+            "notInLibraryDescription": "This artist is not in your library yet. Albums you monitor and download will appear after a library scan."
+        },
         "albumArtistDetail": {
             "about": "About {{artist}}",
             "appearsOn": "Appears on",

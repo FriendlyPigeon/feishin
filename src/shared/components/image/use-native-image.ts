@@ -81,7 +81,11 @@ export function useNativeImage({
             return;
         }
 
-        if (request.skipFetch) {
+        if (
+            request.skipFetch ||
+            request.url.startsWith('data:') ||
+            request.url.startsWith('blob:')
+        ) {
             loadedRequestSignatureRef.current = requestSignature;
             setState({ displaySrc: request.url, status: 'loaded' });
             return;

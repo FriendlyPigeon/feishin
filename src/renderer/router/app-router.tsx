@@ -62,6 +62,10 @@ const AlbumArtistDetailFavoriteSongsListRoute = lazy(
     () => import('../features/artists/routes/album-artist-detail-favorite-songs-list-route'),
 );
 
+const LidarrArtistDetailRoute = lazy(
+    () => import('/@/renderer/features/lidarr/routes/lidarr-artist-detail-route'),
+);
+
 const AlbumDetailRoute = lazy(
     () => import('/@/renderer/features/albums/routes/album-detail-route'),
 );
@@ -337,6 +341,10 @@ export const AppRouter = () => {
                                                 />
                                             </Route>
                                         </Route>
+                                        <Route
+                                            element={<LidarrArtistDetailRoute />}
+                                            path={AppRoute.LIDARR_ARTIST_DETAIL}
+                                        />
                                         <Route element={<InvalidRoute />} path="*" />
                                     </Route>
                                 </Route>
