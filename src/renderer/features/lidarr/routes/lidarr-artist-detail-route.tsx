@@ -8,7 +8,7 @@ import { NativeScrollArea } from '/@/renderer/components/native-scroll-area/nati
 import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
 import { LidarrArtistDetailHeader } from '/@/renderer/features/lidarr/components/lidarr-artist-detail-header';
 import { LidarrArtistDiscography } from '/@/renderer/features/lidarr/components/lidarr-artist-discography';
-import { LIDARR_ARTIST_PLACEHOLDER } from '/@/renderer/features/lidarr/lidarr-placeholders';
+import { LIDARR_PLACEHOLDER } from '/@/renderer/features/lidarr/lidarr-placeholders';
 import { useLidarrActive, useLidarrConfig } from '/@/renderer/features/lidarr/store/lidarr.store';
 import { AnimatedPage } from '/@/renderer/features/shared/components/animated-page';
 import { LibraryBackgroundOverlay } from '/@/renderer/features/shared/components/library-background-overlay';
@@ -55,7 +55,7 @@ const LidarrArtistDetailRouteContent = () => {
         [artist, lidarrConfig.apiKey, lidarrConfig.url],
     );
 
-    const imageUrl = normalizedArtist?.imageUrl || LIDARR_ARTIST_PLACEHOLDER;
+    const imageUrl = normalizedArtist?.imageUrl || LIDARR_PLACEHOLDER;
 
     const { background: backgroundColor } = useFastAverageColor({
         id: artistMbid,

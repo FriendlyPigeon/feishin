@@ -10,6 +10,7 @@ import {
     LidarrQualityProfile,
     LidarrRootFolder,
     LidarrSystemStatus,
+    LidarrTrack,
 } from '/@/renderer/api/lidarr/lidarr-types';
 import { normalizeServerUrl } from '/@/renderer/utils/normalize-server-url';
 import { toast } from '/@/shared/components/toast/toast';
@@ -169,6 +170,19 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr root folders');
+            toast.error({ message });
+            throw new Error(message);
+        }
+    },
+    getTracks: async (url: string, apiKey: string, albumId: number): Promise<LidarrTrack[]> => {
+        try {
+            const response = await axios.get<LidarrTrack[]>(`${getBaseUrl(url)}/track`, {
+                headers: getHeaders(apiKey),
+                params: { albumId },
+            });
+            return response.data;
+        } catch (error) {
+            const message = handleError(error, 'Failed to fetch Lidarr tracks');
             toast.error({ message });
             throw new Error(message);
         }

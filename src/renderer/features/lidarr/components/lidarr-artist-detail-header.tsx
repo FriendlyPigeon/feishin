@@ -35,6 +35,7 @@ export const LidarrArtistDetailHeader = forwardRef<HTMLDivElement, LidarrArtistD
             <LibraryHeader
                 imageUrl={imageUrl}
                 item={{
+                    imageUrl,
                     route: AppRoute.LIBRARY_ALBUM_ARTISTS,
                     type: LibraryItem.ALBUM_ARTIST,
                 }}

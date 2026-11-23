@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import clsx from 'clsx';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { generatePath, useNavigate } from 'react-router';
 
 import styles from './lidarr-artist-discography.module.css';
 
@@ -25,6 +27,7 @@ import {
 } from '/@/renderer/features/lidarr/store/lidarr.store';
 import { PlayButton } from '/@/renderer/features/shared/components/play-button';
 import { useContainerQuery } from '/@/renderer/hooks';
+import { AppRoute } from '/@/renderer/router/routes';
 import { Badge } from '/@/shared/components/badge/badge';
 import { Button } from '/@/shared/components/button/button';
 import { Center } from '/@/shared/components/center/center';
@@ -73,10 +76,23 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
     pendingAlbumId: null | number;
 }) {
     const { t } = useTranslation();
+    const navigate = useNavigate();
     const rows = useGridRows(LibraryItem.ALBUM, ItemListKey.ALBUM);
 
     const isMonitored = lidarrAlbum?.monitored ?? false;
     const isPending = Boolean(lidarrAlbum?.id && pendingAlbumId === lidarrAlbum.id);
+
+    const handleOpen = useCallback(() => {
+        if (!lidarrAlbum?.id) {
+            return;
+        }
+
+        navigate(
+            generatePath(AppRoute.LIDARR_ALBUM_DETAIL, {
+                albumId: String(lidarrAlbum.id),
+            }),
+        );
+    }, [lidarrAlbum?.id, navigate]);
 
     const tooltip = isMonitored ? (
         <Stack gap="xs" justify="center">
@@ -99,7 +115,20 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
     );
 
     return (
-        <div className={styles.albumCard}>
+        <div
+            className={clsx(styles.albumCard, {
+                [styles.clickable]: Boolean(lidarrAlbum?.id),
+            })}
+            onClick={handleOpen}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpen();
+                }
+            }}
+            role={lidarrAlbum?.id ? 'link' : undefined}
+            tabIndex={lidarrAlbum?.id ? 0 : undefined}
+        >
             {isMonitored && (
                 <div className={styles.monitoredBadge}>
                     <Icon icon="check" size="sm" />

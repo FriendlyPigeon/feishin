@@ -17,12 +17,32 @@ export interface LidarrAddArtistBody {
 export interface LidarrAlbum {
     albumType: string;
     artist: LidarrArtistLookup;
+    artistId?: number;
+    disambiguation?: string;
+    duration?: number;
     foreignAlbumId: string;
+    genres?: string[];
     id?: number;
     images: LidarrImage[];
     monitored: boolean;
+    overview?: string;
     releaseDate?: string;
+    releases?: LidarrAlbumRelease[];
+    secondaryTypes?: string[];
     title: string;
+}
+
+export interface LidarrAlbumRelease {
+    country?: string[];
+    duration?: number;
+    format?: string;
+    id: number;
+    label?: string[];
+    media?: LidarrMedium[];
+    monitored: boolean;
+    status?: string;
+    title?: string;
+    trackCount?: number;
 }
 
 export interface LidarrArtist extends LidarrArtistLookup {
@@ -51,6 +71,12 @@ export interface LidarrImage {
     extension: string;
     remoteUrl: string;
     url: string;
+}
+
+export interface LidarrMedium {
+    mediumFormat?: string;
+    mediumName?: string;
+    mediumNumber: number;
 }
 
 export interface LidarrMetadataProfile {
@@ -94,4 +120,19 @@ export interface LidarrSystemStatus {
     startupPath: string;
     urlBase: string;
     version: string;
+}
+
+export interface LidarrTrack {
+    absoluteTrackNumber: number;
+    albumId: number;
+    duration: number;
+    explicit: boolean;
+    foreignRecordingId: string;
+    foreignTrackId: string;
+    hasFile: boolean;
+    id: number;
+    mediumNumber: number;
+    title: string;
+    trackFileId: number;
+    trackNumber: string;
 }

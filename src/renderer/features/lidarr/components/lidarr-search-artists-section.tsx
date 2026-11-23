@@ -9,7 +9,7 @@ import { normalizeLidarrArtist } from '/@/renderer/api/lidarr/lidarr-normalize';
 import { LidarrArtistLookup } from '/@/renderer/api/lidarr/lidarr-types';
 import { ItemImage } from '/@/renderer/components/item-image/item-image';
 import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
-import { LIDARR_ARTIST_PLACEHOLDER } from '/@/renderer/features/lidarr/lidarr-placeholders';
+import { LIDARR_PLACEHOLDER } from '/@/renderer/features/lidarr/lidarr-placeholders';
 import { useAddArtistMutation } from '/@/renderer/features/lidarr/mutations/lidarr-mutations';
 import { useLidarrActive, useLidarrConfig } from '/@/renderer/features/lidarr/store/lidarr.store';
 import { CollapsibleCommandGroup } from '/@/renderer/features/search/components/collapsible-command-group';
@@ -66,7 +66,7 @@ const LidarrSearchArtistItem = memo(function LidarrSearchArtistItem({
                                 className={styles.image}
                                 height={40}
                                 itemType={LibraryItem.ALBUM_ARTIST}
-                                src={normalizedArtist.imageUrl || LIDARR_ARTIST_PLACEHOLDER}
+                                src={normalizedArtist.imageUrl || LIDARR_PLACEHOLDER}
                                 width={40}
                             />
                         </div>

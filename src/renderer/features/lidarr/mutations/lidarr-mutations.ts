@@ -102,6 +102,9 @@ export const useMonitorAlbumMutation = () => {
             queryClient.invalidateQueries({
                 queryKey: lidarrQueryKeys.albumsByArtist(variables.artistId),
             });
+            queryClient.invalidateQueries({
+                queryKey: lidarrQueryKeys.album(variables.albumId),
+            });
         },
     });
 };

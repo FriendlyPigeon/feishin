@@ -3,13 +3,16 @@ import {
     LidarrArtist,
     LidarrArtistLookup,
     LidarrImage,
+    LidarrTrack,
 } from '/@/renderer/api/lidarr/lidarr-types';
 import {
     Album,
     AlbumArtist,
+    ExplicitStatus,
     LibraryItem,
     RelatedArtist,
     ServerType,
+    Song,
 } from '/@/shared/types/domain-types';
 
 const LIDARR_SERVER_ID = 'lidarr';
@@ -164,7 +167,7 @@ export const normalizeLidarrArtist = (
 
 export const normalizeLidarrAlbum = (
     album: LidarrAlbum,
-    artist?: LidarrArtist,
+    artist?: LidarrArtistLookup,
     baseUrl?: string,
     apiKey?: string,
 ): Album => {
@@ -282,5 +285,80 @@ export const normalizeLidarrAlbumArtist = (
         thumbHash: null,
         userFavorite: false,
         userRating: null,
+    };
+};
+
+export const normalizeLidarrTrack = (
+    track: LidarrTrack,
+    album: LidarrAlbum,
+    baseUrl?: string,
+    apiKey?: string,
+): Song => {
+    const relatedArtist = normalizeLidarrArtist(album.artist, baseUrl, apiKey);
+    const albumArtists: RelatedArtist[] = [relatedArtist];
+    const releaseYear = parseReleaseYear(album.releaseDate);
+    const trackNumber = Number(track.trackNumber);
+
+    return {
+        _itemType: LibraryItem.SONG,
+        _serverId: LIDARR_SERVER_ID,
+        _serverType: ServerType.JELLYFIN,
+        album: album.title,
+        albumArtistName: relatedArtist.name,
+        albumArtists,
+        albumId: album.foreignAlbumId,
+        artistName: relatedArtist.name,
+        artists: albumArtists,
+        bitDepth: null,
+        bitRate: 0,
+        blurHash: null,
+        bpm: null,
+        channels: null,
+        codec: null,
+        comment: null,
+        compilation: album.albumType?.toLowerCase() === 'compilation',
+        container: null,
+        createdAt: album.releaseDate || '',
+        date: album.releaseDate || null,
+        discNumber: track.mediumNumber,
+        discSubtitle: null,
+        duration: track.duration,
+        explicitStatus: track.explicit ? ExplicitStatus.EXPLICIT : null,
+        folderId: null,
+        gain: null,
+        genres: [],
+        id: String(track.id),
+        imageId: null,
+        imageUrl: null,
+        lastPlayedAt: null,
+        libraryId: null,
+        libraryName: null,
+        lyrics: null,
+        mbzAlbumId: null,
+        mbzAlbumType: album.albumType || null,
+        mbzRecordingId: track.foreignRecordingId || null,
+        mbzReleaseGroupId: album.foreignAlbumId || null,
+        mbzTrackId: track.foreignTrackId || null,
+        missing: !track.hasFile,
+        name: track.title,
+        originalDate: null,
+        originalYear: null,
+        participants: null,
+        path: null,
+        peak: null,
+        playCount: 0,
+        releaseDate: album.releaseDate || null,
+        releaseYear,
+        sampleRate: null,
+        size: 0,
+        sortName: track.title,
+        tags: null,
+        thumbHash: null,
+        trackNumber: Number.isNaN(trackNumber) ? track.absoluteTrackNumber : trackNumber,
+        trackSubtitle: null,
+        updatedAt: album.releaseDate || '',
+        userFavorite: false,
+        userRating: null,
+        year: releaseYear,
     };
 };

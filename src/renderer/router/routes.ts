@@ -22,6 +22,7 @@ export enum AppRoute {
     LIBRARY_GENRES = '/library/genres',
     LIBRARY_GENRES_DETAIL = '/library/genres/:genreId',
     LIBRARY_SONGS = '/library/songs',
+    LIDARR_ALBUM_DETAIL = '/lidarr/album/:albumId',
     LIDARR_ARTIST_DETAIL = '/lidarr/artist/:artistMbid',
     LOGIN = '/login',
     NO_NETWORK = '/no-network',

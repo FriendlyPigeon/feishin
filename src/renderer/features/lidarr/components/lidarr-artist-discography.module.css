@@ -28,6 +28,10 @@
     height: 100%;
 }
 
+.album-card.clickable {
+    cursor: pointer;
+}
+
 .album-card-overlay {
     position: absolute;
     inset: 0;

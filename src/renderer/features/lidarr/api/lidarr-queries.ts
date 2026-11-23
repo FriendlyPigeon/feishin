@@ -39,6 +39,11 @@ interface ConfigListArgs {
     enabled?: boolean;
 }
 
+interface TracksArgs {
+    albumId: number;
+    enabled?: boolean;
+}
+
 export const lidarrQueryKeys = {
     album: (albumId: number) => [LIDARR_QUERY_KEY, 'album', albumId] as const,
     albumLookup: (term: string) => [LIDARR_QUERY_KEY, 'albumLookup', term] as const,
@@ -51,6 +56,7 @@ export const lidarrQueryKeys = {
     metadataProfiles: () => [LIDARR_QUERY_KEY, 'metadataProfiles'] as const,
     qualityProfiles: () => [LIDARR_QUERY_KEY, 'qualityProfiles'] as const,
     rootFolders: () => [LIDARR_QUERY_KEY, 'rootFolders'] as const,
+    tracks: (albumId: number) => [LIDARR_QUERY_KEY, 'tracks', albumId] as const,
 };
 
 export const lidarrQueries = {
@@ -156,6 +162,16 @@ export const lidarrQueries = {
             },
             queryKey: lidarrQueryKeys.rootFolders(),
             staleTime: 1000 * 60 * 5,
+        });
+    },
+    tracks: (args: TracksArgs) => {
+        return queryOptions({
+            enabled: args.enabled,
+            queryFn: async () => {
+                const config = useLidarrStore.getState();
+                return lidarrClient.getTracks(config.url, config.apiKey, args.albumId);
+            },
+            queryKey: lidarrQueryKeys.tracks(args.albumId),
         });
     },
 };
