@@ -1221,15 +1221,19 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
             format: (data) => {
                 if ('artists' in data && Array.isArray(data.artists)) {
                     return (data as Album | Song).artists.map((artist, index) => (
-                        <Fragment key={artist.id}>
-                            <Link
-                                state={{ item: artist }}
-                                to={generatePath(AppRoute.LIBRARY_ALBUM_ARTISTS_DETAIL, {
-                                    albumArtistId: artist.id,
-                                })}
-                            >
-                                {artist.name}
-                            </Link>
+                        <Fragment key={artist.id || index}>
+                            {artist.id ? (
+                                <Link
+                                    state={{ item: artist }}
+                                    to={generatePath(AppRoute.LIBRARY_ALBUM_ARTISTS_DETAIL, {
+                                        albumArtistId: artist.id,
+                                    })}
+                                >
+                                    {artist.name}
+                                </Link>
+                            ) : (
+                                artist.name
+                            )}
                             {index < (data as Album | Song).artists.length - 1 && <Separator />}
                         </Fragment>
                     ));

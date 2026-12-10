@@ -1,4 +1,5 @@
 import merge from 'lodash/merge';
+import omit from 'lodash/omit';
 import { useEffect } from 'react';
 import { devtools, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
@@ -70,10 +71,10 @@ export const useLidarrStore = createWithEqualityFn<LidarrSlice>()(
                     setConfig: (config) => {
                         set((state) => {
                             Object.assign(state, config);
-                            // Reset reachability and defaults when credentials change.
+                            // Re-check reachability when credentials change. Defaults are
+                            // kept; the settings section replaces any that the server lacks.
                             if (config.url !== undefined || config.apiKey !== undefined) {
                                 state.status = { ...initialState.status };
-                                Object.assign(state, initialDefaults);
                             }
                         });
                     },
@@ -94,6 +95,8 @@ export const useLidarrStore = createWithEqualityFn<LidarrSlice>()(
         {
             merge: (persistedState, currentState) => merge(currentState, persistedState),
             name: 'store_lidarr',
+            // Reachability is re-checked each launch, never persisted
+            partialize: (state) => omit(state, ['actions', 'status']),
             version: 1,
         },
     ),

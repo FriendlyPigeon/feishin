@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import z from 'zod';
 
 import { api } from '/@/renderer/api';
+import { LIDARR_IMAGE_MARKER } from '/@/renderer/api/lidarr/lidarr-normalize';
 import {
     GeneralSettingsSchema,
     getServerById,
@@ -145,7 +146,7 @@ export const useItemImageRequest = (args: UseItemImageUrlProps) => {
         if (imageUrl) {
             return {
                 cacheKey: imageUrl,
-                skipFetch: imageUrl.includes('apikey='),
+                skipFetch: imageUrl.endsWith(LIDARR_IMAGE_MARKER),
                 url: imageUrl,
             } satisfies ImageRequest;
         }
@@ -184,7 +185,7 @@ export function getItemImageRequest(args: UseItemImageUrlProps) {
     if (imageUrl) {
         return {
             cacheKey: imageUrl,
-            skipFetch: imageUrl.includes('apikey='),
+            skipFetch: imageUrl.endsWith(LIDARR_IMAGE_MARKER),
             url: imageUrl,
         } satisfies ImageRequest;
     }

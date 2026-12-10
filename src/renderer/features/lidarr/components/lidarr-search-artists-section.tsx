@@ -161,7 +161,9 @@ export function LidarrSearchArtistsSection({
                 );
             };
 
-            if (lidarrMbidSet.has(artist.foreignArtistId)) {
+            // Lookup results carry a Lidarr id when the artist is already added,
+            // so this works even before the full artist list has loaded
+            if ((artist.id ?? 0) > 0 || lidarrMbidSet.has(artist.foreignArtistId)) {
                 navigateToArtist();
                 return;
             }

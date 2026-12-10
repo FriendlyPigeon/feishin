@@ -70,19 +70,28 @@ export const LidarrSettingsSection = memo(() => {
     );
 
     useEffect(() => {
-        if (!defaults.rootFolderPath && rootFolderData.length > 0) {
+        if (
+            rootFolderData.length > 0 &&
+            !rootFolderData.some((item) => item.value === defaults.rootFolderPath)
+        ) {
             setDefaults({ rootFolderPath: rootFolderData[0].value });
         }
     }, [defaults.rootFolderPath, rootFolderData, setDefaults]);
 
     useEffect(() => {
-        if (!defaults.qualityProfileId && qualityProfileData.length > 0) {
+        if (
+            qualityProfileData.length > 0 &&
+            !qualityProfileData.some((item) => Number(item.value) === defaults.qualityProfileId)
+        ) {
             setDefaults({ qualityProfileId: Number(qualityProfileData[0].value) });
         }
     }, [defaults.qualityProfileId, qualityProfileData, setDefaults]);
 
     useEffect(() => {
-        if (!defaults.metadataProfileId && metadataProfileData.length > 0) {
+        if (
+            metadataProfileData.length > 0 &&
+            !metadataProfileData.some((item) => Number(item.value) === defaults.metadataProfileId)
+        ) {
             setDefaults({ metadataProfileId: Number(metadataProfileData[0].value) });
         }
     }, [defaults.metadataProfileId, metadataProfileData, setDefaults]);

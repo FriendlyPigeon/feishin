@@ -24,9 +24,8 @@ import { ItemTableListColumn } from '/@/renderer/components/item-list/item-table
 import { ItemControls } from '/@/renderer/components/item-list/types';
 import { artistsQueries } from '/@/renderer/features/artists/api/artists-api';
 import { AlbumArtistGridCarousel } from '/@/renderer/features/artists/components/album-artist-grid-carousel';
-import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
 import { LidarrArtistDiscography } from '/@/renderer/features/lidarr/components/lidarr-artist-discography';
-import { useLidarrActive, useLidarrConfig } from '/@/renderer/features/lidarr/store/lidarr.store';
+import { useLidarrArtistUrl } from '/@/renderer/features/lidarr/hooks/use-lidarr-artist';
 import { useIsPlayerFetching, usePlayer } from '/@/renderer/features/player/context/player-context';
 import {
     ListConfigMenu,
@@ -1031,43 +1030,9 @@ const AlbumArtistMetadataExternalLinks = ({
     spotify,
 }: AlbumArtistMetadataExternalLinksProps) => {
     const { t } = useTranslation();
-    const lidarrActive = useLidarrActive();
-    const lidarrConfig = useLidarrConfig();
-    const shouldLookupByName = lidarrActive && !mbzId && Boolean(artistName);
-    const artistLookupQuery = useQuery({
-        ...lidarrQueries.artistLookup({
-            enabled: shouldLookupByName,
-            term: artistName || '',
-        }),
-        staleTime: 1000 * 60 * 5,
-    });
-    const lookupArtist = useMemo(() => {
-        const results = artistLookupQuery.data || [];
-        if (results.length === 0) {
-            return null;
-        }
-        const normalizedArtistName = (artistName || '').toLowerCase().trim();
-        return (
-            results.find(
-                (artist) => artist.artistName.toLowerCase().trim() === normalizedArtistName,
-            ) || results[0]
-        );
-    }, [artistLookupQuery.data, artistName]);
-    const effectiveMbid = mbzId || lookupArtist?.foreignArtistId || '';
-    const lidarrArtistQuery = useQuery({
-        ...lidarrQueries.artistByMbid({
-            enabled: lidarrActive && Boolean(effectiveMbid),
-            mbid: effectiveMbid,
-        }),
-        staleTime: 1000 * 60 * 5,
-    });
+    const lidarrUrl = useLidarrArtistUrl(artistName, mbzId);
     const listenBrainzUrl = getListenBrainzUrl(mbzId || null, artistName);
     const qobuzUrl = getQobuzUrl(artistName);
-    const lidarrArtist = lidarrArtistQuery.data;
-    const lidarrUrl =
-        lidarrArtist && lidarrConfig.url
-            ? `${lidarrConfig.url.replace(/\/$/, '')}/artist/${lidarrArtist.foreignArtistId}`
-            : null;
 
     if (
         !externalLinks ||

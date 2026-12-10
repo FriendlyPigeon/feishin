@@ -17,6 +17,11 @@ import {
 
 const LIDARR_SERVER_ID = 'lidarr';
 
+// URL fragment (never sent to the server) that tells the image loader to render
+// Lidarr covers directly instead of fetching them, since Lidarr and its remote
+// cover hosts may omit CORS headers.
+export const LIDARR_IMAGE_MARKER = '#lidarr';
+
 const appendApiKey = (url: string, apiKey?: string): string => {
     if (!apiKey) {
         return url;
@@ -79,11 +84,11 @@ const resolveImageUrl = (
         if (absoluteUrl) {
             const apiUrl = toLidarrApiCoverUrl(absoluteUrl, normalizedBase || '');
             const isLocal = normalizedBase ? apiUrl.startsWith(`${normalizedBase}/`) : false;
-            return isLocal ? appendApiKey(apiUrl, apiKey) : apiUrl;
+            return `${isLocal ? appendApiKey(apiUrl, apiKey) : apiUrl}${LIDARR_IMAGE_MARKER}`;
         }
     }
 
-    return image.remoteUrl || null;
+    return image.remoteUrl ? `${image.remoteUrl}${LIDARR_IMAGE_MARKER}` : null;
 };
 
 type LidarrImageType = 'cover' | 'poster';
@@ -165,6 +170,10 @@ export const normalizeLidarrArtist = (
     };
 };
 
+// Artist ids on albums/tracks would be MBIDs, which library artist links can't
+// resolve. An empty id makes shared components render the name as plain text.
+const toUnlinkedArtist = (artist: RelatedArtist): RelatedArtist => ({ ...artist, id: '' });
+
 export const normalizeLidarrAlbum = (
     album: LidarrAlbum,
     artist?: LidarrArtistLookup,
@@ -172,7 +181,9 @@ export const normalizeLidarrAlbum = (
     apiKey?: string,
 ): Album => {
     const albumArtist = artist || album.artist;
-    const relatedArtist = albumArtist ? normalizeLidarrArtist(albumArtist, baseUrl, apiKey) : null;
+    const relatedArtist = albumArtist
+        ? toUnlinkedArtist(normalizeLidarrArtist(albumArtist, baseUrl, apiKey))
+        : null;
     const albumArtists: RelatedArtist[] = relatedArtist ? [relatedArtist] : [];
     const releaseYear = parseReleaseYear(album.releaseDate);
     const releaseType = normalizeReleaseType(album.albumType);
@@ -294,7 +305,7 @@ export const normalizeLidarrTrack = (
     baseUrl?: string,
     apiKey?: string,
 ): Song => {
-    const relatedArtist = normalizeLidarrArtist(album.artist, baseUrl, apiKey);
+    const relatedArtist = toUnlinkedArtist(normalizeLidarrArtist(album.artist, baseUrl, apiKey));
     const albumArtists: RelatedArtist[] = [relatedArtist];
     const releaseYear = parseReleaseYear(album.releaseDate);
     const trackNumber = Number(track.trackNumber);

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, useNavigate } from 'react-router';
 
@@ -16,6 +16,7 @@ import { MemoizedItemCard } from '/@/renderer/components/item-card/item-card';
 import { useGridRows } from '/@/renderer/components/item-list/helpers/use-grid-rows';
 import { useArtistAlbumsGrouped } from '/@/renderer/features/artists/hooks/use-artist-albums-grouped';
 import { lidarrQueries } from '/@/renderer/features/lidarr/api/lidarr-queries';
+import { useLidarrArtist } from '/@/renderer/features/lidarr/hooks/use-lidarr-artist';
 import {
     useAddArtistMutation,
     useMonitorAlbumMutation,
@@ -121,7 +122,8 @@ const LidarrMissingAlbumCard = memo(function LidarrMissingAlbumCard({
             })}
             onClick={handleOpen}
             onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                // Ignore keys bubbling up from nested buttons (add/search)
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
                     handleOpen();
                 }
@@ -220,38 +222,8 @@ export const LidarrArtistDiscography = memo(
         const monitorAlbumMutation = useMonitorAlbumMutation();
         const emptySinceRef = useRef<null | number>(null);
 
-        const shouldUseLidarrLookup = active && !artistMbid && artistName.length > 0;
-
-        const artistLookupQuery = useQuery({
-            ...lidarrQueries.artistLookup({
-                enabled: shouldUseLidarrLookup,
-                term: artistName,
-            }),
-            staleTime: 1000 * 60 * 5,
-        });
-
-        const lidarrLookupArtist = useMemo(() => {
-            const results = artistLookupQuery.data || [];
-            if (results.length === 0) {
-                return null;
-            }
-
-            const normalizedArtistName = artistName.toLowerCase().trim();
-            const exactMatch = results.find(
-                (artist) => artist.artistName.toLowerCase().trim() === normalizedArtistName,
-            );
-            return exactMatch || results[0];
-        }, [artistLookupQuery.data, artistName]);
-
-        const effectiveArtistMbid = artistMbid || lidarrLookupArtist?.foreignArtistId || '';
-
-        const artistByMbidQuery = useQuery({
-            ...lidarrQueries.artistByMbid({
-                enabled: active && effectiveArtistMbid.length > 0,
-                mbid: effectiveArtistMbid,
-            }),
-            staleTime: 1000 * 60 * 5,
-        });
+        const { artistByMbidQuery, artistLookupQuery, effectiveArtistMbid, shouldUseLidarrLookup } =
+            useLidarrArtist(artistName, artistMbid);
 
         const lidarrArtist = artistByMbidQuery.data;
         const lidarrArtistId = lidarrArtist?.id && lidarrArtist.id > 0 ? lidarrArtist.id : null;
@@ -301,7 +273,18 @@ export const LidarrArtistDiscography = memo(
             }
         }, [discographyNeedsRefresh]);
 
+        // Polling gives up after 30s; stop showing the spinner at the same time
+        const [emptyTimedOut, setEmptyTimedOut] = useState(false);
+        useEffect(() => {
+            if (!discographyIsEmpty || emptyTimedOut) {
+                return;
+            }
+            const timer = setTimeout(() => setEmptyTimedOut(true), 30_000);
+            return () => clearTimeout(timer);
+        }, [discographyIsEmpty, emptyTimedOut]);
+
         const handleRefreshDiscography = useCallback(() => {
+            setEmptyTimedOut(false);
             emptySinceRef.current = Date.now();
             void artistByMbidQuery.refetch();
             void albumsByArtistQuery.refetch();
@@ -462,9 +445,13 @@ export const LidarrArtistDiscography = memo(
                 <Grid.Col order={order} span={12}>
                     <Center py="xl">
                         <Stack align="center" gap="sm">
-                            <Spinner />
+                            {!emptyTimedOut && <Spinner />}
                             <Text isMuted size="sm">
-                                {t('page.albumArtistDetail.lidarrRefreshing')}
+                                {t(
+                                    emptyTimedOut
+                                        ? 'page.albumArtistDetail.lidarrNoAlbums'
+                                        : 'page.albumArtistDetail.lidarrRefreshing',
+                                )}
                             </Text>
                             <Button
                                 leftSection={<Icon icon="refresh" size="sm" />}

@@ -1,5 +1,6 @@
 import axios, { AxiosError, isAxiosError } from 'axios';
 
+import i18n from '/@/i18n/i18n';
 import {
     LidarrAddArtistBody,
     LidarrAlbum,
@@ -30,10 +31,10 @@ const handleError = (error: unknown, defaultMessage: string): string => {
         if (axiosError.response) {
             const status = axiosError.response.status;
             if (status === 401) {
-                return 'error.lidarr.unauthorized';
+                return i18n.t('error.lidarr.unauthorized');
             }
             if (status === 404) {
-                return 'error.lidarr.notFound';
+                return i18n.t('error.lidarr.notFound');
             }
         }
         return axiosError.message || defaultMessage;
@@ -43,6 +44,9 @@ const handleError = (error: unknown, defaultMessage: string): string => {
     }
     return defaultMessage;
 };
+
+// Same id while visible means retries and multiple components show one toast
+const toastError = (message: string) => toast.error({ id: `lidarr-error-${message}`, message });
 
 export const lidarrClient = {
     addArtist: async (
@@ -67,7 +71,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr album');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -84,7 +88,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr albums');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -99,7 +103,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr artist');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -116,7 +120,7 @@ export const lidarrClient = {
             return response.data?.[0] ?? null;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr artist by MusicBrainz ID');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -128,7 +132,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr artists');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -143,7 +147,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr metadata profiles');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -158,7 +162,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr quality profiles');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -170,7 +174,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr root folders');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -183,7 +187,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to fetch Lidarr tracks');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -196,7 +200,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to lookup Lidarr album');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -209,7 +213,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to lookup Lidarr artist');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },
@@ -270,7 +274,7 @@ export const lidarrClient = {
             return response.data;
         } catch (error) {
             const message = handleError(error, 'Failed to update Lidarr album');
-            toast.error({ message });
+            toastError(message);
             throw new Error(message);
         }
     },

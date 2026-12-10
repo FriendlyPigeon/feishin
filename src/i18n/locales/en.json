@@ -554,7 +554,8 @@
             "lidarrNotFound": "Artist not found in Lidarr. Add this artist to Lidarr to see missing albums.",
             "lidarrAllAlbumsInLibrary": "All Lidarr albums are already in your library",
             "lidarrRefreshing": "Lidarr is still fetching this artist's discography.",
-            "lidarrRefresh": "Refresh from Lidarr"
+            "lidarrRefresh": "Refresh from Lidarr",
+            "lidarrNoAlbums": "Lidarr has no albums for this artist."
         },
         "albumArtistList": {
             "title": "$t(entity.albumArtist, {\"count\": 2})"
