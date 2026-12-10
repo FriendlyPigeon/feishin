@@ -21,6 +21,7 @@ import {
     PLAYLIST_TABLE_COLUMNS,
     SONG_TABLE_COLUMNS,
 } from '/@/renderer/components/item-list/item-table-list/default-columns';
+import { withLidarrArtistItem } from '/@/renderer/features/lidarr/lidarr-settings';
 import { audiomotionanalyzerPresets } from '/@/renderer/features/visualizer/components/audiomotionanalyzer/presets';
 import { AppRoute } from '/@/renderer/router/routes';
 import { getEnvSettingsOverrides } from '/@/renderer/store/env-settings-overrides';
@@ -2440,7 +2441,8 @@ export const useSettingsStore = createWithEqualityFn<SettingsSlice>()(
             { name: 'store_settings' },
         ),
         {
-            merge: mergeOverridingColumns,
+            merge: (persisted, current) =>
+                withLidarrArtistItem(mergeOverridingColumns(persisted, current), persisted),
             migrate(persistedState, version) {
                 const state = persistedState as SettingsSlice;
 
@@ -2935,23 +2937,10 @@ export const useSettingsStore = createWithEqualityFn<SettingsSlice>()(
                     });
                 }
 
-                if (version < 35) {
-                    const hasLidarrMissingAlbums = state.general.artistItems?.some(
-                        (item) => item.id === ArtistItem.LIDARR_MISSING_ALBUMS,
-                    );
-
-                    if (!hasLidarrMissingAlbums) {
-                        state.general.artistItems.push({
-                            disabled: false,
-                            id: ArtistItem.LIDARR_MISSING_ALBUMS,
-                        });
-                    }
-                }
-
                 return persistedState;
             },
             name: 'store_settings',
-            version: 35,
+            version: 34,
         },
     ),
 );
