@@ -6,6 +6,7 @@ import { generatePath, Link } from 'react-router';
 import styles from './item-card.module.css';
 
 import i18n from '/@/i18n/i18n';
+import { LIDARR_SERVER_ID } from '/@/renderer/api/lidarr/lidarr-normalize';
 import { ItemCardControls } from '/@/renderer/components/item-card/item-card-controls';
 import { ItemImage } from '/@/renderer/components/item-image/item-image';
 import { getDraggedItems } from '/@/renderer/components/item-list/helpers/get-dragged-items';
@@ -1106,6 +1107,9 @@ MemoizedCompactItemCard.displayName = 'MemoizedCompactItemCard';
 const MemoizedDefaultItemCard = memo(DefaultItemCard);
 MemoizedDefaultItemCard.displayName = 'MemoizedDefaultItemCard';
 
+// Lidarr items have no library pages to link to
+const isLidarrItem = (data: object) => '_serverId' in data && data._serverId === LIDARR_SERVER_ID;
+
 export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] => {
     return [
         {
@@ -1116,7 +1120,7 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
                         if ('_itemType' in data) {
                             switch (data._itemType) {
                                 case LibraryItem.ALBUM:
-                                    if ('missing' in data && data.missing) {
+                                    if (isLidarrItem(data)) {
                                         return (
                                             <>
                                                 <ExplicitIndicator
@@ -1203,6 +1207,7 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
                             artistName={data.albumArtistName}
                             artists={data.albumArtists}
                             linkProps={{ fw: 400, isMuted: true }}
+                            readOnly={isLidarrItem(data)}
                             rootTextProps={{
                                 className: styles.artistsRow,
                                 fw: 400,
@@ -1222,7 +1227,7 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
                 if ('artists' in data && Array.isArray(data.artists)) {
                     return (data as Album | Song).artists.map((artist, index) => (
                         <Fragment key={artist.id || index}>
-                            {artist.id ? (
+                            {artist.id && !isLidarrItem(data) ? (
                                 <Link
                                     state={{ item: artist }}
                                     to={generatePath(AppRoute.LIBRARY_ALBUM_ARTISTS_DETAIL, {

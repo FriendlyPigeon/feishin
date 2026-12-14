@@ -15,7 +15,7 @@ import {
     Song,
 } from '/@/shared/types/domain-types';
 
-const LIDARR_SERVER_ID = 'lidarr';
+export const LIDARR_SERVER_ID = 'lidarr';
 
 // URL fragment (never sent to the server) that tells the image loader to render
 // Lidarr covers directly instead of fetching them, since Lidarr and its remote
@@ -170,8 +170,9 @@ export const normalizeLidarrArtist = (
     };
 };
 
-// Artist ids on albums/tracks would be MBIDs, which library artist links can't
-// resolve. An empty id makes shared components render the name as plain text.
+// Track artist ids would be MBIDs, which library artist links can't resolve.
+// An empty id makes shared table cells render the name as plain text. Albums
+// keep the MBID: artist page grouping ("Appears on") compares against it.
 const toUnlinkedArtist = (artist: RelatedArtist): RelatedArtist => ({ ...artist, id: '' });
 
 export const normalizeLidarrAlbum = (
@@ -181,9 +182,7 @@ export const normalizeLidarrAlbum = (
     apiKey?: string,
 ): Album => {
     const albumArtist = artist || album.artist;
-    const relatedArtist = albumArtist
-        ? toUnlinkedArtist(normalizeLidarrArtist(albumArtist, baseUrl, apiKey))
-        : null;
+    const relatedArtist = albumArtist ? normalizeLidarrArtist(albumArtist, baseUrl, apiKey) : null;
     const albumArtists: RelatedArtist[] = relatedArtist ? [relatedArtist] : [];
     const releaseYear = parseReleaseYear(album.releaseDate);
     const releaseType = normalizeReleaseType(album.albumType);
