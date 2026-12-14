@@ -7,7 +7,7 @@ import { useLidarrActive, useLidarrConfig } from '/@/renderer/features/lidarr/st
 const STALE_TIME = 1000 * 60 * 5;
 
 // Case, accent and punctuation insensitive, so "AC/DC" matches "ACDC"
-const normalizeName = (name: string) =>
+export const normalizeName = (name: string) =>
     name
         .normalize('NFD')
         .toLowerCase()

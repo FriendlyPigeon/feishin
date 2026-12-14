@@ -25,6 +25,7 @@ import { ItemControls } from '/@/renderer/components/item-list/types';
 import { artistsQueries } from '/@/renderer/features/artists/api/artists-api';
 import { AlbumArtistGridCarousel } from '/@/renderer/features/artists/components/album-artist-grid-carousel';
 import { LidarrArtistDiscography } from '/@/renderer/features/lidarr/components/lidarr-artist-discography';
+import { LidarrSimilarArtists } from '/@/renderer/features/lidarr/components/lidarr-similar-artists';
 import { useLidarrArtistUrl } from '/@/renderer/features/lidarr/hooks/use-lidarr-artist';
 import { useIsPlayerFetching, usePlayer } from '/@/renderer/features/player/context/player-context';
 import {
@@ -1372,6 +1373,14 @@ export const AlbumArtistDetailContent = ({
                     {enabledItem.similarArtists && (
                         <AlbumArtistMetadataSimilarArtists
                             order={itemOrder.similarArtists}
+                            routeId={routeId}
+                        />
+                    )}
+                    {enabledItem.lidarrSimilarArtists && (
+                        <LidarrSimilarArtists
+                            artistMbid={detailQuery.data?.mbz}
+                            artistName={detailQuery.data?.name || ''}
+                            order={itemOrder.lidarrSimilarArtists}
                             routeId={routeId}
                         />
                     )}

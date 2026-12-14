@@ -1,7 +1,11 @@
-// Fork-only: keeps the Lidarr artist page section in settings without a persist
+// Fork-only: keeps the Lidarr artist page sections in settings without a persist
 // version bump, so upstream migrations never collide with ours.
-const LIDARR_ITEM = 'lidarrMissingAlbums';
-const AFTER_ITEM = 'recentAlbums';
+const LIDARR_ITEMS = [
+    // Right below the library albums
+    { after: 'recentAlbums', id: 'lidarrMissingAlbums' },
+    // Right below the library "Related artists"
+    { after: 'similarArtists', id: 'lidarrSimilarArtists' },
+];
 
 type ArtistItem = { disabled?: boolean; id: string };
 type ArtistItemsState = { general?: { artistItems?: ArtistItem[] } };
@@ -16,18 +20,17 @@ export const withLidarrArtistItem = <T>(merged: T, persisted: unknown): T => {
     const seen = new Set<string>();
     let items = general.artistItems.filter((item) => !seen.has(item.id) && seen.add(item.id));
 
-    const hadLidarr = (persisted as ArtistItemsState)?.general?.artistItems?.some(
-        (item) => item.id === LIDARR_ITEM,
-    );
+    const persistedItems = (persisted as ArtistItemsState)?.general?.artistItems;
 
-    if (!hadLidarr) {
-        // Fresh install or first run on the fork: place it right below the library albums
-        const lidarrItem = items.find((item) => item.id === LIDARR_ITEM) ?? {
-            disabled: false,
-            id: LIDARR_ITEM,
-        };
-        items = items.filter((item) => item.id !== LIDARR_ITEM);
-        const afterIndex = items.findIndex((item) => item.id === AFTER_ITEM);
+    for (const { after, id } of LIDARR_ITEMS) {
+        if (persistedItems?.some((item) => item.id === id)) {
+            continue;
+        }
+
+        // Fresh install or first run with this section: place it at its default spot
+        const lidarrItem = items.find((item) => item.id === id) ?? { disabled: false, id };
+        items = items.filter((item) => item.id !== id);
+        const afterIndex = items.findIndex((item) => item.id === after);
         items.splice(afterIndex === -1 ? items.length : afterIndex + 1, 0, lidarrItem);
     }
 

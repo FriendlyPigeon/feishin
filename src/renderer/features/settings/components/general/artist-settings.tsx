@@ -16,6 +16,7 @@ const ARTIST_ITEMS: Array<[ArtistItem, string]> = [
     [ArtistItem.RECENT_ALBUMS, 'page.albumArtistDetail.recentReleases'],
     [ArtistItem.LIDARR_MISSING_ALBUMS, 'page.albumArtistDetail.lidarrMissingAlbums'],
     [ArtistItem.SIMILAR_ARTISTS, 'page.albumArtistDetail.relatedArtists'],
+    [ArtistItem.LIDARR_SIMILAR_ARTISTS, 'page.albumArtistDetail.lidarrSimilarArtists'],
 ];
 
 export const ArtistSettings = memo(() => {

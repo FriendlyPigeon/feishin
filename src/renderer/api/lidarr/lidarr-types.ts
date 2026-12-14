@@ -47,6 +47,7 @@ export interface LidarrAlbumRelease {
 
 export interface LidarrArtist extends LidarrArtistLookup {
     albums: LidarrAlbum[];
+    statistics?: { trackFileCount?: number };
 }
 
 export interface LidarrArtistLookup {

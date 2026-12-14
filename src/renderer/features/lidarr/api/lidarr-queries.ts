@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { lidarrClient } from '/@/renderer/api/lidarr/lidarr-client';
+import { fetchSimilarArtists } from '/@/renderer/features/lidarr/api/listenbrainz-similar';
 import { useLidarrStore } from '/@/renderer/features/lidarr/store/lidarr.store';
 
 const LIDARR_QUERY_KEY = 'lidarr';
@@ -39,6 +40,11 @@ interface ConfigListArgs {
     enabled?: boolean;
 }
 
+interface SimilarArtistsArgs {
+    enabled?: boolean;
+    mbid: string;
+}
+
 interface TracksArgs {
     albumId: number;
     enabled?: boolean;
@@ -56,6 +62,7 @@ export const lidarrQueryKeys = {
     metadataProfiles: () => [LIDARR_QUERY_KEY, 'metadataProfiles'] as const,
     qualityProfiles: () => [LIDARR_QUERY_KEY, 'qualityProfiles'] as const,
     rootFolders: () => [LIDARR_QUERY_KEY, 'rootFolders'] as const,
+    similarArtists: (mbid: string) => [LIDARR_QUERY_KEY, 'similarArtists', mbid] as const,
     tracks: (albumId: number) => [LIDARR_QUERY_KEY, 'tracks', albumId] as const,
 };
 
@@ -162,6 +169,16 @@ export const lidarrQueries = {
             },
             queryKey: lidarrQueryKeys.rootFolders(),
             staleTime: 1000 * 60 * 5,
+        });
+    },
+    // ListenBrainz data, not Lidarr: slow-changing, and the section simply hides on failure
+    similarArtists: (args: SimilarArtistsArgs) => {
+        return queryOptions({
+            enabled: args.enabled && args.mbid.length > 0,
+            queryFn: () => fetchSimilarArtists(args.mbid),
+            queryKey: lidarrQueryKeys.similarArtists(args.mbid),
+            retry: 1,
+            staleTime: 1000 * 60 * 60 * 24,
         });
     },
     tracks: (args: TracksArgs) => {

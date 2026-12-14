@@ -1116,20 +1116,10 @@ export const getDataRows = (type?: 'compact' | 'default' | 'poster'): DataRow[] 
             format: (data) => {
                 const explicitStatus = 'explicitStatus' in data ? data.explicitStatus : null;
                 if ('name' in data && data.name) {
-                    if ('id' in data && data.id) {
+                    if ('id' in data && data.id && !isLidarrItem(data)) {
                         if ('_itemType' in data) {
                             switch (data._itemType) {
                                 case LibraryItem.ALBUM:
-                                    if (isLidarrItem(data)) {
-                                        return (
-                                            <>
-                                                <ExplicitIndicator
-                                                    explicitStatus={explicitStatus}
-                                                />
-                                                {data.name}
-                                            </>
-                                        );
-                                    }
                                     return (
                                         <Link
                                             state={{ item: data }}
